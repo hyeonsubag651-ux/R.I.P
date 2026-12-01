@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title> </title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  #scare {
+    display: none;
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
+    object-fit: cover;
+    background: #000;
+  }
+</style>
+</head>
+<body>
+<img id="scare" alt="">
+<audio id="snd" src="sound.mp3" preload="auto" loop></audio>
+
+<script>
+(function () {
+  const imgs = ["KOR-444666_1.jpg", "KOR-444666_2.jpg"];
+  const scare = document.getElementById("scare");
+  const snd = document.getElementById("snd");
+  let started = false;
+
+  // 이미지 미리 로드 (첫 프레임 깜빡임/지연 방지)
+  imgs.forEach(src => { const i = new Image(); i.src = src; });
+
+  function start() {
+    if (started) return;      // 딱 1번만 실행
+    started = true;
+
+    // 소리 최대 볼륨으로 재생 (브라우저는 터치 후에만 소리 허용)
+    snd.volume = 1.0;
+    snd.currentTime = 0;
+    snd.play().catch(() => {});
+
+    // 이미지 표시 + 초고속 교차
+    scare.style.display = "block";
+    let idx = 0;
+    scare.src = imgs[idx];
+
+    // 0.001초(1ms)는 화면 주사율보다 빨라서 실제로는 불가능 →
+    // 화면이 갱신될 때마다(프레임마다) 바꾸는 게 낼 수 있는 최고 속도
+    function swap() {
+      idx = 1 - idx;
+      scare.src = imgs[idx];
+      requestAnimationFrame(swap);
+    }
+    requestAnimationFrame(swap);
+
+    // 화면 꺼짐 방지 (지원되는 브라우저만)
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {});
+  }
+
+  // 화면 아무 데나 터치/클릭
+  document.addEventListener("pointerdown", start, { once: true });
+})();
+</script>
+</body>
+</html>
